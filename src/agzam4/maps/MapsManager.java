@@ -48,13 +48,14 @@ public class MapsManager {
 			for (int i = 0; i < 2; i++) { // if current bungle contains wrong maps -> try again
 				boolean canRetry = true;
 				if(bungle.size == 0) {
-					bungle.addAll(maps);
+					// Automatic rotation: only enabled custom maps are eligible.
+					bungle.addAll(maps.select(slot -> slot.custom && slot.enabled));
 					bungle.shuffle();
 					canRetry = false;
 				}
 				while (bungle.size > 0) {
 					var slot = bungle.remove(0);
-					if(!slot.enabled) continue;
+					if(!slot.enabled || !slot.custom) continue;
 					var map = slot.map();
 					if(map == null) continue;
 					current = slot;
@@ -63,7 +64,7 @@ public class MapsManager {
 				if(!canRetry) break;
 			}
 			
-			Log.warn("Valid maps not found");
+			Log.warn("Valid custom maps not found");
 			return prev;
 		});
 	}
@@ -122,7 +123,6 @@ public class MapsManager {
 		}
 		String result = object.toString(Jformat.formatted);
 		database.writeString(result, false);
-//		object.writeTo(database.writer(false), Jformat.hjson);
 	}
 	
 	public static MapCreator getCreateMaker(String uuid) {
