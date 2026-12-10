@@ -28,11 +28,13 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon clean jar
+          echo "Built JAR files:"
+          find build -type f -name '*.jar' -print
 
       - name: Upload plugin JAR
         uses: actions/upload-artifact@v4
         with:
           name: Mindustry-plugin-custom-maps-only
-          path: config/mods/Mindustry-plugin.jar
+          path: build/libs/config/mods/Mindustry-plugin.jar
           if-no-files-found: error
           retention-days: 30
